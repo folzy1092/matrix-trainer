@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Матрицы">
+<meta name="theme-color" content="#14161a">
+<title>Матрицы: тренажёр к экзамену</title>
+<style>
+:root{
+  --bg:#f5f3ee; --card:#fffdf9; --ink:#1f2328; --muted:#6a6f76; --line:#d8d3c6;
+  --accent:#2a55d6; --accent-soft:#e4ebfc;
+  --ok:#1b8a46; --ok-bg:#d9f2e1; --bad:#c42b2b; --bad-bg:#fadcdc;
+  --hl:#ffe9a0; --x:#e4e0d4;
+  --input:#fff; --panel:#f3f0e6; --info-bg:#eee9db; --info-line:#a89f84;
+  color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --bg:#14161a; --card:#1d2025; --ink:#e8eaed; --muted:#9aa1ab; --line:#3a3f48;
+  --accent:#4d6ee8; --accent-soft:#232c4a;
+  --ok:#4cc27a; --ok-bg:#1c3a29; --bad:#ff6b6b; --bad-bg:#44242a;
+  --hl:#5c4a10; --x:#32363e;
+  --input:#14161a; --panel:#262a31; --info-bg:#2a2d33; --info-line:#6b6f76;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,"Segoe UI",Roboto,Arial,sans-serif}
+.wrap{max-width:1000px;margin:0 auto;padding:16px 14px 40px}
+h1{font-size:24px;margin:4px 0 2px;padding-right:140px}
+h2{font-size:20px;margin:0 0 8px}
+h3{font-size:17px;margin:0 0 6px}
+.sub{margin:0;color:var(--muted)}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 10px}
+.tab{border:1px solid var(--line);background:var(--card);padding:7px 11px;border-radius:8px;cursor:pointer;font:inherit;color:inherit;text-align:left}
+.tab:hover{border-color:var(--accent)}
+.tab.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.tab.locked{color:var(--muted)}
+.tab.must{border-color:var(--ok);border-width:2px}
+.tab.skip{opacity:.55}
+.tab.active.skip{opacity:1}
+.tab.active.locked{color:#fff}
+.tab small{display:block;font-size:12px;opacity:.85;line-height:1.2}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:12px 0}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:10px 0}
+.t{font-size:18px}
+.note{color:var(--muted);margin:2px 0 6px}
+.mx{display:inline-grid;gap:6px;padding:6px 14px;position:relative}
+.mx::before,.mx::after{content:"";position:absolute;top:0;bottom:0;width:8px;border:2px solid var(--ink)}
+.mx::before{left:0;border-right:0}
+.mx::after{right:0;border-left:0}
+.sc{display:inline-flex}
+.c{width:54px;height:40px;display:flex;align-items:center;justify-content:center;font-size:18px;border-radius:6px;font-variant-numeric:tabular-nums}
+.mx.s{gap:3px;padding:4px 12px}
+.mx.s .c{width:40px;height:30px;font-size:16px}
+input.c{border:2px solid var(--line);background:var(--input);text-align:center;font:inherit;font-size:18px;padding:0 2px;color:var(--ink)}
+input.c:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+input.c.ok{background:var(--ok-bg);border-color:var(--ok)}
+input.c.bad{background:var(--bad-bg);border-color:var(--bad)}
+.c.hl{background:var(--hl)}
+.c.x{background:var(--x);color:var(--muted);text-decoration:line-through}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.1;font-size:.85em;margin:0 1px}
+.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 3px}
+.dm{display:inline-grid;grid-template-columns:repeat(2,auto);gap:0 10px;padding:0 8px;border-left:2px solid var(--ink);border-right:2px solid var(--ink);vertical-align:middle;line-height:1.3;text-align:center}
+.step{border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:8px;margin-top:14px;padding:10px 14px 4px;background:var(--panel)}
+.step.locked{opacity:.6;border-left-color:var(--line)}
+.step.done{border-left-color:var(--ok)}
+.step h3{display:flex;align-items:center;gap:10px;margin:0 0 6px}
+.badge{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;font-size:14px;flex:none}
+.step.locked .badge{background:var(--muted)}
+.step.done .badge{background:var(--ok);color:#06210f}
+.step.done h3::after{content:"готово";margin-left:auto;font-size:13px;font-weight:600;color:var(--ok)}
+.todo{margin:0 0 4px}
+.lbl{font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-top:8px}
+.t.op{font-size:24px;color:var(--muted);font-weight:600}
+.fig{position:relative}
+.cap{position:absolute;left:50%;transform:translateX(-50%);top:100%;margin-top:2px;white-space:nowrap;font-size:12px;color:var(--muted)}
+.row.hascap{padding-bottom:20px}
+.legend{margin:8px 0 2px;border:1px solid var(--line);border-radius:8px;padding:6px 12px;background:var(--panel)}
+.legend summary{cursor:pointer;font-weight:600;font-size:14px}
+.legend dl{display:grid;grid-template-columns:max-content 1fr;gap:3px 12px;margin:8px 0 4px;font-size:14px}
+.legend dt{font-weight:700}
+.legend dd{margin:0;color:var(--muted)}
+.hint .hh{font-size:13px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.04em}
+.hint .say{font-size:16px;margin:2px 0 6px}
+.hint .fm{font-size:19px}
+.hint .lg{font-size:13px;color:var(--muted);margin-top:6px}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px;background:var(--hl);border:1px solid var(--line)}
+.sw.x{background:var(--x)}
+.lockmsg{color:var(--muted);font-style:italic}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+.btn{border:1px solid var(--line);background:var(--card);padding:8px 14px;border-radius:8px;cursor:pointer;font:inherit;color:inherit}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.sm{padding:4px 10px;font-size:14px}
+.hint{max-height:38vh;overflow:auto;background:var(--accent-soft);border-left:4px solid var(--accent);padding:10px 12px;border-radius:6px;margin:10px 0;font-size:18px}
+.msg{margin:10px 0;padding:10px 12px;border-radius:6px;display:none}
+.msg.show{display:block}
+.msg.ok{background:var(--ok-bg);border-left:4px solid var(--ok)}
+.msg.bad{background:var(--bad-bg);border-left:4px solid var(--bad)}
+.msg.info{background:var(--info-bg);border-left:4px solid var(--info-line)}
+.msg .btn{margin:6px 6px 0 0}
+.dots{display:inline-flex;gap:5px;vertical-align:middle;margin-left:6px}
+.dot{width:12px;height:12px;border-radius:50%;border:2px solid var(--accent)}
+.dot.on{background:var(--accent)}
+.ex{background:var(--panel);border-radius:8px;padding:10px 14px;margin:10px 0}
+.ex .row{margin:6px 0}
+.qa{border-top:1px solid var(--line);padding:8px 0}
+.qa .ans{margin-top:6px;padding:8px 10px;background:var(--panel);border-radius:6px}
+#dock{position:sticky;bottom:0;background:var(--bg);padding:2px 0 8px;border-top:1px solid var(--line);margin-top:8px}
+header{position:relative}
+#theme{position:absolute;top:4px;right:0}
+footer{margin-top:24px;color:var(--muted);font-size:14px}
+footer button{background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;font:inherit;padding:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <button id="theme" class="btn sm" type="button">Тёмная тема</button>
+    <h1>Матрицы: тренажёр к экзамену</h1>
+    <p class="sub">Заполняй пустые клетки. Зелёная клетка — верно, красная — ошибка. Дроби пиши так: 1/2, −3/4.</p>
+  </header>
+  <nav id="tabs" class="tabs"></nav>
+  <main id="main"></main>
+  <footer>Прогресс хранится в этом браузере. <button id="reset" type="button">Сбросить прогресс</button></footer>
+</div>
+
+<script id="core">
+"use strict";
+/* ================= ЯДРО: дроби, матрицы, генераторы, проверка ================= */
+const MINUS = "−";
+let rand = Math.random;
+function setRand(fn) { rand = fn; }
+function ri(a, b) { return a + Math.floor(rand() * (b - a + 1)); }
+function pick(arr) { return arr[Math.floor(rand() * arr.length)]; }
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    const t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+
+/* ----- дроби ----- */
+function gcd(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) { const t = a % b; a = b; b = t; } return a; }
+function F(n, d) {
+  if (d === undefined) d = 1;
+  if (d === 0) throw new Error("division by zero");
+  if (d < 0) { n = -n; d = -d; }
+  const g = gcd(n, d) || 1;
+  return { n: (n / g) || 0, d: d / g };
+}
+function fadd(a, b) { return F(a.n * b.d + b.n * a.d, a.d * b.d); }
+function fsub(a, b) { return F(a.n * b.d - b.n * a.d, a.d * b.d); }
+function fmul(a, b) { return F(a.n * b.n, a.d * b.d); }
+function fdiv(a, b) { return F(a.n * b.d, a.d * b.n); }
+function fneg(a) { return F(-a.n, a.d); }
+function feq(a, b) { return a.n === b.n && a.d === b.d; }
+
+function parseFrac(str) {
+  if (str === null || str === undefined) return null;
+  let s = String(str).trim();
+  if (!s || s.length > 20) return null;
+  s = s.replace(/[−–—]/g, "-").replace(/,/g, ".");
+  s = s.replace(/\s*\/\s*/g, "/").replace(/^([+-])\s+/, "$1");
+  let m = /^([+-]?)(\d{1,9})\/([+-]?)(\d{1,9})$/.exec(s);
+  if (m) {
+    const n = parseInt(m[2], 10), d = parseInt(m[4], 10);
+    if (d === 0) return null;
+    let sign = (m[1] === "-") ? -1 : 1;
+    if (m[3] === "-") sign = -sign;
+    return F(sign * n, d);
+  }
+  s = s.replace(/^([+-]?)\./, function (_, g) { return g + "0."; });
+  m = /^([+-]?)(\d{1,9})(?:\.(\d{1,6}))?$/.exec(s);
+  if (m) {
+    const frac = m[3] || "";
+    const den = Math.pow(10, frac.length);
+    const num = parseInt(m[2] + frac, 10);
+    return F((m[1] === "-" ? -1 : 1) * num, den);
+  }
+  return null;
+}
+function fs(f) { return (f.d === 1 ? String(f.n) : f.n + "/" + f.d).replace("-", MINUS); }
+function fh(f) {
+  if (f.d === 1) return fs(f);
+  return (f.n < 0 ? MINUS : "") + '<span class="fr"><span>' + Math.abs(f.n) + "</span><span>" + f.d + "</span></span>";
+}
+function fp(f) { const h = fh(f); return (f.n < 0 || f.d !== 1) ? "(" + h + ")" : h; }
+function sb(name, i, j) { return name + "<sub>" + (i + 1) + (j + 1) + "</sub>"; }
+
+/* ----- матрицы (массивы массивов дробей) ----- */
+function toM(a) { return a.map(function (r) { return r.map(function (x) { return typeof x === "number" ? F(x) : x; }); }); }
+function mapM(A, f) { return A.map(function (r, i) { return r.map(function (x, j) { return f(x, i, j); }); }); }
+function mmul(A, B) {
+  const C = [];
+  for (let i = 0; i < A.length; i++) {
+    C.push([]);
+    for (let j = 0; j < B[0].length; j++) {
+      let s = F(0);
+      for (let t = 0; t < B.length; t++) s = fadd(s, fmul(A[i][t], B[t][j]));
+      C[i].push(s);
+    }
+  }
+  return C;
+}
+function madd(A, B) { return mapM(A, function (x, i, j) { return fadd(x, B[i][j]); }); }
+function msub(A, B) { return mapM(A, function (x, i, j) { return fsub(x, B[i][j]); }); }
+function mscale(k, A) { return mapM(A, function (x) { return fmul(k, x); }); }
+function mT(A) { return A[0].map(function (_, j) { return A.map(function (r) { return r[j]; }); }); }
+function identity(n) { const a = []; for (let i = 0; i < n; i++) { a.push([]); for (let j = 0; j < n; j++) a[i].push(F(i === j ? 1 : 0)); } return a; }
+function subM(A, i, j) { return A.filter(function (_, r) { return r !== i; }).map(function (r) { return r.filter(function (_, c) { return c !== j; }); }); }
+function det(A) {
+  if (A.length === 1) return A[0][0];
+  if (A.length === 2) return fsub(fmul(A[0][0], A[1][1]), fmul(A[0][1], A[1][0]));
+  let s = F(0);
+  for (let j = 0; j < A.length; j++) {
+    const term = fmul(A[0][j], det(subM(A, 0, j)));
+    s = (j % 2) ? fsub(s, term) : fadd(s, term);
+  }
+  return s;
+}
+function minor(A, i, j) { return det(subM(A, i, j)); }
+function cofactor(A, i, j) { const m = minor(A, i, j); return ((i + j) % 2) ? fneg(m) : m; }
+function adjugate(A) { return mT(mapM(A, function (_, i, j) { return cofactor(A, i, j); })); }
+function inverse(A) { return mscale(fdiv(F(1), det(A)), adjugate(A)); }
+
+/* ----- кусочки HTML для подсказок ----- */
+function dm(A) { // маленький определитель с числами
+  return '<span class="dm">' + A.map(function (r) { return r.map(function (v) { return "<span>" + fh(v) + "</span>"; }).join(""); }).join("") + "</span>";
+}
+function dotNums(A, B, i, j) {
+  return A[i].map(function (_, t) { return fp(A[i][t]) + "·" + fp(B[t][j]); }).join(" + ");
+}
+function dotLabels(a, b, i, j, n) {
+  const out = [];
+  for (let t = 0; t < n; t++) out.push(sb(a, i, t) + "·" + sb(b, t, j));
+  return out.join(" + ");
+}
+
+/* ----- конструкторы сеток ----- */
+function randMat(r, c, lo, hi) { const a = []; for (let i = 0; i < r; i++) { a.push([]); for (let j = 0; j < c; j++) a[i].push(ri(lo, hi)); } return a; }
+function gridG(key, A) { return { key: key, cells: A.map(function (r) { return r.map(function (v) { return { given: v }; }); }) }; }
+function gridT(key, T) { return { key: key, cells: T.map(function (r) { return r.map(function (t) { return { text: t }; }); }) }; }
+function gridI(key, A, hint, hl) {
+  return { key: key, cells: A.map(function (r, i) { return r.map(function (v, j) { return { ans: v, hint: hint(i, j), hl: hl ? hl(i, j) : [] }; }); }) };
+}
+function scalarI(key, v, hint, hl) { return { key: key, scalar: true, cells: [[{ ans: v, hint: hint, hl: hl || [] }]] }; }
+function rowHL(key, i, n) { const o = []; for (let k = 0; k < n; k++) o.push([key, i, k, "a"]); return o; }
+function colHL(key, j, m) { const o = []; for (let k = 0; k < m; k++) o.push([key, k, j, "a"]); return o; }
+
+function finalize(task) {
+  task.grids = {}; task.cells = {}; task.inputs = [];
+  task.steps.forEach(function (st) { st.inputs = []; st.requires = st.requires || []; st.unlocked = true; /* шаги можно решать в любом порядке */ });
+  function reg(row, step) {
+    row.forEach(function (it) {
+      if (typeof it === "string") return;
+      if (task.grids[it.key]) throw new Error("duplicate grid key " + it.key);
+      task.grids[it.key] = it;
+      it.cells.forEach(function (r, i) {
+        r.forEach(function (c, j) {
+          c.key = it.key; c.r = i; c.c = j; c.id = it.key + ":" + i + ":" + j;
+          task.cells[c.id] = c;
+          if (c.ans) { c.step = step; task.inputs.push(c); if (step) step.inputs.push(c); }
+        });
+      });
+    });
+  }
+  task.given.forEach(function (row) { reg(row, null); });
+  task.steps.forEach(function (st) { st.rows.forEach(function (row) { reg(row, st); }); });
+  return task;
+}
+
+/* ----- проверка ответа ----- */
+function checkAnswer(cell, str) {
+  const v = parseFrac(str);
+  if (!v) return "invalid";
+  return feq(v, cell.ans) ? "ok" : "bad";
+}
+
+/* ----- генераторы ----- */
+function genL1() {
+  const type = pick(["add", "add", "sub", "scale", "scale", "comb"]);
+  const dim = pick([[2, 2], [2, 2], [2, 3], [3, 2], [3, 3]]);
+  const A = toM(randMat(dim[0], dim[1], -5, 8));
+  const B = toM(randMat(dim[0], dim[1], -5, 8));
+  const k = F(pick([2, 3, 4, -1, -2, -3]));
+  let C, label, title, hint, needB = true;
+  if (type === "add") {
+    C = madd(A, B); title = "Сложи матрицы"; label = "C = A + B =";
+    hint = function (i, j) { return sb("c", i, j) + " = " + sb("a", i, j) + " + " + sb("b", i, j) + " = " + fp(A[i][j]) + " + " + fp(B[i][j]); };
+  } else if (type === "sub") {
+    C = msub(A, B); title = "Вычти матрицы"; label = "C = A " + MINUS + " B =";
+    hint = function (i, j) { return sb("c", i, j) + " = " + sb("a", i, j) + " " + MINUS + " " + sb("b", i, j) + " = " + fp(A[i][j]) + " " + MINUS + " " + fp(B[i][j]); };
+  } else if (type === "scale") {
+    needB = false; C = mscale(k, A); title = "Умножь матрицу на число"; label = "C = " + fs(k) + "·A =";
+    hint = function (i, j) { return sb("c", i, j) + " = " + fs(k) + "·" + sb("a", i, j) + " = " + fp(k) + "·" + fp(A[i][j]); };
+  } else {
+    C = madd(mscale(k, A), B); title = "Найди " + fs(k) + "·A + B"; label = "C = " + fs(k) + "·A + B =";
+    hint = function (i, j) { return sb("c", i, j) + " = " + fp(k) + "·" + sb("a", i, j) + " + " + sb("b", i, j) + " = " + fp(k) + "·" + fp(A[i][j]) + " + " + fp(B[i][j]); };
+  }
+  const hl = function (i, j) { const o = [["A", i, j, "a"]]; if (needB) o.push(["B", i, j, "a"]); return o; };
+  const given = [["A =", gridG("A", A)]];
+  if (needB) given[0].push("B =", gridG("B", B));
+  return finalize({
+    level: 1, title: title, meta: { type: type, k: k.n }, given: given,
+    steps: [{ id: "s1", title: "", note: "Все действия — по клеткам, на одном и том же месте.", rows: [[label, gridI("C", C, hint, hl)]] }]
+  });
+}
+
+function genL2() {
+  const dims = pick([[2, 2, 2], [2, 2, 2], [2, 2, 2], [2, 3, 2], [3, 2, 2], [2, 2, 3], [2, 3, 3], [3, 3, 3]]);
+  const m = dims[0], n = dims[1], p = dims[2];
+  const big = (m === 3 && n === 3);
+  let A, B, C;
+  for (let it = 0; it < 1000; it++) {
+    A = toM(randMat(m, n, big ? -2 : -3, big ? 3 : 4));
+    B = toM(randMat(n, p, big ? -2 : -3, big ? 3 : 4));
+    C = mmul(A, B);
+    if (C.some(function (r) { return r.some(function (v) { return v.n !== 0; }); })) break;
+  }
+  const hint = function (i, j) { return sb("c", i, j) + " = " + dotLabels("a", "b", i, j, n) + " = " + dotNums(A, B, i, j); };
+  const hl = function (i, j) { return rowHL("A", i, n).concat(colHL("B", j, n)); };
+  return finalize({
+    level: 2, title: "Перемножь матрицы", meta: { dims: dims },
+    given: [["A =", gridG("A", A), "B =", gridG("B", B)]],
+    steps: [{ id: "s1", title: "", note: "A — " + m + "×" + n + ", B — " + n + "×" + p + ", поэтому C — " + m + "×" + p + ". Выбери клетку: подсветятся нужная строка A и столбец B.",
+      rows: [["C = A·B =", gridI("C", C, hint, hl)]] }]
+  });
+}
+
+function genL3() {
+  const A = toM(randMat(2, 2, -5, 9));
+  const a = A[0][0], b = A[0][1], c = A[1][0], d = A[1][1];
+  const ad = fmul(a, d), bc = fmul(b, c), dt = fsub(ad, bc);
+  return finalize({
+    level: 3, title: "Найди определитель", meta: {},
+    given: [["A =", gridG("A", A)]],
+    steps: [{ id: "s1", title: "", note: "Для матрицы с буквами [a b; c d]: a = a₁₁, b = a₁₂, c = a₂₁, d = a₂₂. Определитель = a·d " + MINUS + " b·c.",
+      rows: [
+        ["a·d =", scalarI("p", ad, sb("a", 0, 0) + "·" + sb("a", 1, 1) + " = " + fp(a) + "·" + fp(d), [["A", 0, 0, "a"], ["A", 1, 1, "a"]])],
+        ["b·c =", scalarI("q", bc, sb("a", 0, 1) + "·" + sb("a", 1, 0) + " = " + fp(b) + "·" + fp(c), [["A", 0, 1, "a"], ["A", 1, 0, "a"]])],
+        ["det A =", scalarI("det", dt, "det A = a·d " + MINUS + " b·c = " + fp(ad) + " " + MINUS + " " + fp(bc))]
+      ] }]
+  });
+}
+
+function randInv2() {
+  const target = rand() < 0.8 ? [1, -1] : [2, -2];
+  for (let it = 0; it < 200000; it++) {
+    const a = ri(-4, 5), b = ri(-4, 5), c = ri(-4, 5), d = ri(-4, 5);
+    if (target.indexOf(a * d - b * c) < 0) continue;
+    if ([a, b, c, d].filter(function (x) { return x !== 0; }).length < 3) continue;
+    return toM([[a, b], [c, d]]);
+  }
+  return toM([[2, 1], [1, 1]]);
+}
+
+function genL4() {
+  const A = randInv2();
+  const D = det(A);
+  const adj = toM([[A[1][1], fneg(A[0][1])], [fneg(A[1][0]), A[0][0]]]);
+  const INV = mapM(adj, function (x) { return fdiv(x, D); });
+  const E = identity(2);
+  const a = A[0][0], b = A[0][1], c = A[1][0], d = A[1][1];
+  const adjHint = [
+    [sb("P", 0, 0) + " = d = " + sb("a", 1, 1) + " = " + fp(d), sb("P", 0, 1) + " = " + MINUS + "b = " + MINUS + sb("a", 0, 1) + " = " + MINUS + fp(b)],
+    [sb("P", 1, 0) + " = " + MINUS + "c = " + MINUS + sb("a", 1, 0) + " = " + MINUS + fp(c), sb("P", 1, 1) + " = a = " + sb("a", 0, 0) + " = " + fp(a)]
+  ];
+  const adjHL = [[[["A", 1, 1, "a"]], [["A", 0, 1, "a"]]], [[["A", 1, 0, "a"]], [["A", 0, 0, "a"]]]];
+  return finalize({
+    level: 4, title: "Найди обратную матрицу", meta: {},
+    given: [["A =", gridG("A", A)]],
+    steps: [
+      { id: "s1", title: "Шаг 1. Определитель", note: "Если определитель равен 0, обратной матрицы нет. Здесь он не ноль.",
+        rows: [["det A =", scalarI("det", D, "det A = a·d " + MINUS + " b·c = " + fp(a) + "·" + fp(d) + " " + MINUS + " " + fp(b) + "·" + fp(c), [["A", 0, 0, "a"], ["A", 0, 1, "a"], ["A", 1, 0, "a"], ["A", 1, 1, "a"]])]] },
+      { id: "s2", title: "Шаг 2. Перестановка и знаки", note: "Числа a и d меняются местами, у b и c меняется знак. Получится присоединённая матрица, обозначим её P.",
+        rows: [["P =", gridI("adj", adj, function (i, j) { return adjHint[i][j]; }, function (i, j) { return adjHL[i][j]; })]] },
+      { id: "s3", title: "Шаг 3. Делим на определитель", note: "Каждое число из P делим на det A.", requires: ["s1", "s2"],
+        rows: [["A⁻¹ = 1/" + fp(D) + " ·", gridG("D3", adj), "=", gridI("inv", INV,
+          function (i, j) { return "(A⁻¹)<sub>" + (i + 1) + (j + 1) + "</sub> = adj<sub>" + (i + 1) + (j + 1) + "</sub> / det A = " + fp(adj[i][j]) + " / " + fp(D); },
+          function (i, j) { return [["D3", i, j, "a"]]; })]] },
+      { id: "s4", title: "Шаг 4. Проверка умножением", note: "A·A⁻¹ должно дать единичную матрицу E.", requires: ["s3"],
+        rows: [["A =", gridG("A4", A), "·", "B = A⁻¹ =", gridG("B4", INV)],
+          ["A·B =", gridI("E", E,
+            function (i, j) { return sb("e", i, j) + " = " + dotLabels("a", "b", i, j, 2) + " = " + dotNums(A, INV, i, j); },
+            function (i, j) { return rowHL("A4", i, 2).concat(colHL("B4", j, 2)); })]] }
+    ]
+  });
+}
+
+const SARRUS_PLUS = [[[0, 0], [1, 1], [2, 2]], [[0, 1], [1, 2], [2, 0]], [[0, 2], [1, 0], [2, 1]]];
+const SARRUS_MINUS = [[[0, 2], [1, 1], [2, 0]], [[0, 0], [1, 2], [2, 1]], [[0, 1], [1, 0], [2, 2]]];
+function sarrusLab(idx) { return idx.map(function (p) { return sb("a", p[0], p[1]); }).join("·"); }
+function sarrusNum(A, idx) { return idx.map(function (p) { return fp(A[p[0]][p[1]]); }).join("·"); }
+function sarrusVal(A, idx) { return idx.reduce(function (acc, p) { return fmul(acc, A[p[0]][p[1]]); }, F(1)); }
+function sarrusHL(idx, key) { return idx.map(function (p) { return [key || "A", p[0], p[1], "a"]; }); }
+
+function genL5() {
+  const A = toM(randMat(3, 3, -3, 4));
+  const pv = SARRUS_PLUS.map(function (idx) { return sarrusVal(A, idx); });
+  const qv = SARRUS_MINUS.map(function (idx) { return sarrusVal(A, idx); });
+  const P = pv.reduce(fadd, F(0)), Q = qv.reduce(fadd, F(0));
+  const dt = fsub(P, Q);
+  const rows1 = SARRUS_PLUS.map(function (idx, k) {
+    return [sarrusLab(idx) + " =", scalarI("p" + (k + 1), pv[k], sarrusLab(idx) + " = " + sarrusNum(A, idx), sarrusHL(idx))];
+  });
+  const rows2 = SARRUS_MINUS.map(function (idx, k) {
+    return [sarrusLab(idx) + " =", scalarI("q" + (k + 1), qv[k], sarrusLab(idx) + " = " + sarrusNum(A, idx), sarrusHL(idx))];
+  });
+  return finalize({
+    level: 5, title: "Найди определитель 3×3", meta: {},
+    given: [["A =", gridG("A", A)]],
+    steps: [
+      { id: "s1", title: "Шаг 1. Три произведения со знаком «+»", note: "Главная диагональ и два «треугольника» рядом с ней.", rows: rows1 },
+      { id: "s2", title: "Шаг 2. Три произведения со знаком «" + MINUS + "»", note: "Побочная диагональ и два «треугольника» рядом с ней.", rows: rows2 },
+      { id: "s3", title: "Шаг 3. Определитель", note: "Сумма первых трёх минус сумма вторых трёх.", requires: ["s1", "s2"],
+        rows: [["det A = (" + pv.map(fp).join(" + ") + ") " + MINUS + " (" + qv.map(fp).join(" + ") + ") =",
+          scalarI("det", dt, "det A = сумма «+» " + MINUS + " сумма «" + MINUS + "» = " + fp(P) + " " + MINUS + " " + fp(Q))]] }
+    ]
+  });
+}
+
+function randInv3() {
+  const target = rand() < 0.8 ? [1, -1] : [2, -2];
+  for (let it = 0; it < 3000000; it++) {
+    const e = [];
+    for (let k = 0; k < 9; k++) e.push(ri(-2, 3));
+    const dt = e[0] * (e[4] * e[8] - e[5] * e[7]) - e[1] * (e[3] * e[8] - e[5] * e[6]) + e[2] * (e[3] * e[7] - e[4] * e[6]);
+    if (target.indexOf(dt) < 0) continue;
+    if (e.filter(function (x) { return x !== 0; }).length < 6) continue;
+    return toM([[e[0], e[1], e[2]], [e[3], e[4], e[5]], [e[6], e[7], e[8]]]);
+  }
+  return toM([[1, 2, 3], [0, 1, 4], [5, 6, 0]]);
+}
+
+function genL6() {
+  const A = randInv3();
+  const D = det(A);
+  const Mn = mapM(A, function (_, i, j) { return minor(A, i, j); });
+  const C = mapM(A, function (_, i, j) { return cofactor(A, i, j); });
+  const AD = mT(C);
+  const INV = mapM(AD, function (x) { return fdiv(x, D); });
+  const E = identity(3);
+  const signs = [["+", MINUS, "+"], [MINUS, "+", MINUS], ["+", MINUS, "+"]];
+  const sarrusFormula = SARRUS_PLUS.map(sarrusLab).join(" + ") + " " + MINUS + " " + SARRUS_MINUS.map(sarrusLab).join(" " + MINUS + " ");
+  const sarrusNums = SARRUS_PLUS.map(function (x) { return sarrusNum(A, x); }).join(" + ") + " " + MINUS + " " + SARRUS_MINUS.map(function (x) { return sarrusNum(A, x); }).join(" " + MINUS + " ");
+  const detHL = []; for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) detHL.push(["A", i, j, "a"]);
+  function minorHint(i, j) {
+    const rr = [0, 1, 2].filter(function (r) { return r !== i; }), cc = [0, 1, 2].filter(function (c) { return c !== j; });
+    const s = [[A[rr[0]][cc[0]], A[rr[0]][cc[1]]], [A[rr[1]][cc[0]], A[rr[1]][cc[1]]]];
+    return sb("M", i, j) + " = " + dm(s) + " = " + sb("a", rr[0], cc[0]) + "·" + sb("a", rr[1], cc[1]) + " " + MINUS + " " + sb("a", rr[0], cc[1]) + "·" + sb("a", rr[1], cc[0]) +
+      " = " + fp(s[0][0]) + "·" + fp(s[1][1]) + " " + MINUS + " " + fp(s[0][1]) + "·" + fp(s[1][0]);
+  }
+  function minorHL(i, j) {
+    const o = [];
+    for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) o.push(["Am", r, c, (r === i || c === j) ? "x" : "a"]);
+    return o;
+  }
+  return finalize({
+    level: 6, title: "Найди обратную матрицу 3×3", meta: {},
+    given: [["A =", gridG("A", A)]],
+    steps: [
+      { id: "s1", title: "Шаг 1. Определитель", note: "По правилу треугольников. Если определитель 0, обратной матрицы нет. Здесь он не ноль.",
+        rows: [["det A =", scalarI("det", D, "det A = " + sarrusFormula + " = " + sarrusNums, detHL)]] },
+      { id: "s2", title: "Шаг 2. Миноры", note: "Минор Mᵢⱼ: вычеркни i-ю строку и j-й столбец, у оставшихся четырёх чисел посчитай определитель 2×2.",
+        rows: [["A =", gridG("Am", A), "M =", gridI("M", Mn, minorHint, minorHL)]] },
+      { id: "s3", title: "Шаг 3. Алгебраические дополнения", note: "Cᵢⱼ = Mᵢⱼ, если i+j чётное, и " + MINUS + "Mᵢⱼ, если нечётное (шахматка знаков).", requires: ["s2"],
+        rows: [["M =", gridG("M3", Mn), "знаки", gridT("S3", signs), "C =", gridI("C", C,
+          function (i, j) { return sb("C", i, j) + " = (" + MINUS + "1)<sup>" + (i + 1) + "+" + (j + 1) + "</sup>·" + sb("M", i, j) + " = " + (((i + j) % 2) ? "(" + MINUS + "1)" : "(+1)") + "·" + fp(Mn[i][j]); },
+          function (i, j) { return [["M3", i, j, "a"], ["S3", i, j, "a"]]; })]] },
+      { id: "s4", title: "Шаг 4. Транспонирование", note: "Строки становятся столбцами: P = Cᵀ, то есть Pᵢⱼ = Cⱼᵢ.", requires: ["s3"],
+        rows: [["C =", gridG("C4", C), "P = Cᵀ =", gridI("adj", AD,
+          function (i, j) { return sb("P", i, j) + " = " + sb("C", j, i) + " = " + fp(C[j][i]); },
+          function (i, j) { return [["C4", j, i, "a"]]; })]] },
+      { id: "s5", title: "Шаг 5. Делим на определитель", note: "A⁻¹ = P / det A: каждое число делим на det A.", requires: ["s1", "s4"],
+        rows: [["A⁻¹ = 1/" + fp(D) + " ·", gridG("D5", AD), "=", gridI("inv", INV,
+          function (i, j) { return "(A⁻¹)<sub>" + (i + 1) + (j + 1) + "</sub> = adj<sub>" + (i + 1) + (j + 1) + "</sub> / det A = " + fp(AD[i][j]) + " / " + fp(D); },
+          function (i, j) { return [["D5", i, j, "a"]]; })]] },
+      { id: "s6", title: "Шаг 6. Проверка умножением", note: "A·A⁻¹ должно дать единичную матрицу E.", requires: ["s5"],
+        rows: [["A =", gridG("A6", A), "·", "B = A⁻¹ =", gridG("B6", INV)],
+          ["A·B =", gridI("E", E,
+            function (i, j) { return sb("e", i, j) + " = " + dotLabels("a", "b", i, j, 3) + " = " + dotNums(A, INV, i, j); },
+            function (i, j) { return rowHL("A6", i, 3).concat(colHL("B6", j, 3)); })]] }
+    ]
+  });
+}
+
+const GENERATORS = { 1: genL1, 2: genL2, 3: genL3, 4: genL4, 5: genL5, 6: genL6 };
+function genExam() {
+  const level = pick([1, 2, 3, 4, 4, 4, 5, 6, 6, 6]);
+  return GENERATORS[level]();
+}
+
+const CORE = {
+  setRand: setRand, ri: ri, pick: pick, shuffle: shuffle,
+  F: F, fadd: fadd, fsub: fsub, fmul: fmul, fdiv: fdiv, feq: feq, parseFrac: parseFrac, fs: fs, fh: fh, fp: fp, sb: sb,
+  toM: toM, mmul: mmul, madd: madd, msub: msub, mscale: mscale, mT: mT, identity: identity, det: det, minor: minor, cofactor: cofactor, adjugate: adjugate, inverse: inverse,
+  dm: dm, dotNums: dotNums, checkAnswer: checkAnswer, GENERATORS: GENERATORS, genExam: genExam,
+  SARRUS_PLUS: SARRUS_PLUS, SARRUS_MINUS: SARRUS_MINUS, sarrusVal: sarrusVal, sarrusNum: sarrusNum, sarrusLab: sarrusLab
+};
+</script>
+
+<script id="ui">
+"use strict";
+/* ================= ИНТЕРФЕЙС ================= */
+const NAMES = { 1: "Сложение и число", 2: "Умножение матриц", 3: "Определитель 2×2", 4: "Обратная 2×2", 5: "Определитель 3×3", 6: "Обратная 3×3" };
+const STORE_KEY = "matrix-trainer-v1";
+const NEED = 3;
+
+let progress = { unlocked: 6, solved: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 }, done: {} };
+try {
+  const raw = localStorage.getItem(STORE_KEY);
+  if (raw) {
+    const p = JSON.parse(raw);
+    /* все уровни открыты с самого начала */
+    if (p && p.solved) Object.assign(progress.solved, p.solved);
+    if (p && p.done) progress.done = p.done;
+  }
+} catch (e) { /* без хранилища тоже работает */ }
+function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(progress)); } catch (e) { /* ignore */ } }
+
+const $ = function (id) { return document.getElementById(id); };
+function applyTheme(t) {
+  document.documentElement.dataset.theme = t;
+  $("theme").textContent = t === "dark" ? "Светлая тема" : "Тёмная тема";
+}
+(function () {
+  let t = null;
+  try { t = localStorage.getItem("matrix-theme"); } catch (e) { /* ignore */ }
+  if (t !== "dark" && t !== "light") t = (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
+  applyTheme(t);
+  $("theme").onclick = function () {
+    t = t === "dark" ? "light" : "dark"; applyTheme(t);
+    try { localStorage.setItem("matrix-theme", t); } catch (e) { /* ignore */ }
+  };
+})();
+
+const S = { legendOpen: true, mode: "practice", level: 1, view: "theory", task: null, cs: {}, selected: null, qaSet: null };
+const C = CORE;
+
+/* ----- статические матрицы для теории ----- */
+function mxh(A, cls) {
+  return '<div class="mx ' + (cls || "s") + '" style="grid-template-columns:repeat(' + A[0].length + ',auto)">' +
+    A.map(function (r) { return r.map(function (v) { return '<div class="c g">' + C.fh(v) + "</div>"; }).join(""); }).join("") + "</div>";
+}
+
+/* ----- теория по уровням (числа считаются кодом) ----- */
+function minorHowTo() {
+  const A = C.toM([[1, 2, 3], [4, 5, 6], [7, 8, 9]]);
+  function sub(i, j) { return A.filter(function (_, r) { return r !== i; }).map(function (r) { return r.filter(function (_, c) { return c !== j; }); }); }
+  function one(i, j) {
+    const m = sub(i, j), d = C.det(m);
+    return '<div class="row">Минор M<sub>' + (i + 1) + (j + 1) + "</sub>: вычёркиваем строку " + (i + 1) + " и столбец " + (j + 1) + ", остаётся " + mxh(m) +
+      " определитель = " + C.fp(m[0][0]) + "·" + C.fp(m[1][1]) + " " + MINUS + " " + C.fp(m[0][1]) + "·" + C.fp(m[1][0]) + " = <b>" + C.fs(d) + "</b></div>";
+  }
+  const sg = [["+", MINUS, "+"], [MINUS, "+", MINUS], ["+", MINUS, "+"]];
+  const signs = '<div class="mx s" style="grid-template-columns:repeat(3,auto)">' + sg.map(function (r) { return r.map(function (x) { return '<div class="c g">' + x + "</div>"; }).join(""); }).join("") + "</div>";
+  return '<div class="ex"><b>Как из матрицы 3×3 получить 2×2 (минор).</b> Вычеркни одну строку и один столбец: оставшиеся 4 числа и есть матрица 2×2. Номер минора говорит, что вычёркивать. Возьмём A = ' + mxh(A) + one(0, 0) + one(0, 1) + one(1, 2) +
+    "<p>Так делаешь для всех 9 клеток.</p></div>" +
+    '<div class="ex"><b>Знаки шахматкой.</b> Таблица знаков чередуется, как клетки на шахматной доске: ' + signs +
+    "Там, где «+», число минора оставляешь как есть. Там, где «" + MINUS + "», меняешь знак (5 становится " + MINUS + "5, " + MINUS + "3 становится 3). Получаются алгебраические дополнения.</div>" +
+    '<div class="ex"><b>Что такое присоединённая матрица (P).</b> Это промежуточный результат перед делением: для 2×2 числа a и d меняются местами, у b и c меняется знак; для 3×3 это матрица алгебраических дополнений, повёрнутая (транспонированная). Обратная матрица = P, делённая на определитель.</div>';
+}
+
+const THEORY = {
+  1: function () {
+    const A = C.toM([[1, 2], [3, 4]]), B = C.toM([[5, 0], [-1, 2]]), k = C.F(3);
+    return "<p>Матрица — это таблица чисел. Складывать (и вычитать) можно только матрицы <b>одного размера</b>: числа, стоящие на одинаковых местах, просто складываются.</p>" +
+      "<p>Умножить матрицу на число — значит умножить на это число <b>каждую</b> клетку.</p>" +
+      '<div class="ex"><b>Пример.</b><div class="row">A = ' + mxh(A) + " B = " + mxh(B) + "</div>" +
+      '<div class="row">A + B = ' + mxh(C.madd(A, B)) + " &nbsp;(1+5, 2+0, 3+(" + MINUS + "1), 4+2)</div>" +
+      '<div class="row">3·A = ' + mxh(C.mscale(k, A)) + " &nbsp;(3·1, 3·2, 3·3, 3·4)</div></div>";
+  },
+  2: function () {
+    const A = C.toM([[1, 2], [3, 4]]), B = C.toM([[0, 1], [5, -1]]), P = C.mmul(A, B);
+    let lines = "";
+    for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) lines += "<div>" + C.sb("c", i, j) + " = " + C.dotNums(A, B, i, j) + " = <b>" + C.fh(P[i][j]) + "</b></div>";
+    return "<p>Чтобы получить клетку <b>c<sub>ij</sub></b>, берём <b>i-ю строку</b> первой матрицы и <b>j-й столбец</b> второй, перемножаем числа попарно и складываем.</p>" +
+      "<p>Умножать можно, только если <b>число столбцов A равно числу строк B</b>. Размер ответа: строк как у A, столбцов как у B. Порядок важен: A·B обычно не равно B·A.</p>" +
+      '<div class="ex"><b>Пример.</b><div class="row">A = ' + mxh(A) + " B = " + mxh(B) + " A·B = " + mxh(P) + "</div>" + lines + "</div>";
+  },
+  3: function () {
+    const A = C.toM([[3, 5], [2, 4]]), d = C.det(A);
+    return "<p>Определитель — одно число, которое считают для квадратной матрицы. Для 2×2: <b>главная диагональ минус побочная</b>.</p>" +
+      '<div class="row"><b>det [a b; c d] = a·d ' + MINUS + " b·c</b></div>" +
+      "<p>Если определитель равен 0, матрица называется вырожденной, и обратной у неё нет.</p>" +
+      '<div class="ex"><b>Пример.</b> A = ' + mxh(A) + "<br>det A = 3·4 " + MINUS + " 5·2 = 12 " + MINUS + " 10 = <b>" + C.fs(d) + "</b></div>";
+  },
+  4: function () {
+    const A = C.toM([[2, 1], [5, 3]]), d = C.det(A);
+    const adj = C.toM([[A[1][1], C.fmul(C.F(-1), A[0][1])], [C.fmul(C.F(-1), A[1][0]), A[0][0]]]);
+    const inv = C.mscale(C.fdiv(C.F(1), d), adj);
+    return "<p>Обратная матрица A<sup>" + MINUS + "1</sup> — такая, что <b>A·A<sup>" + MINUS + "1</sup> = E</b> (единичная матрица: единицы по диагонали, остальные нули). Это как 1/число для обычных чисел. Она есть только у квадратной матрицы с определителем не 0.</p>" +
+      "<p><b>Шаги для 2×2</b> (матрица [a b; c d]):</p><ol>" +
+      "<li>Найти определитель: det = a·d " + MINUS + " b·c. Если 0 — обратной нет.</li>" +
+      "<li>Поменять местами a и d, у b и c сменить знак: [d " + MINUS + "b; " + MINUS + "c a]. Это <b>присоединённая матрица</b>, обозначим её P.</li>" +
+      "<li>Разделить каждое число на определитель.</li>" +
+      "<li>Проверить: A·A<sup>" + MINUS + "1</sup> должно дать E.</li></ol>" +
+      '<div class="ex"><b>Пример.</b> A = ' + mxh(A) + "<br>1) det = 2·3 " + MINUS + " 1·5 = " + C.fs(d) +
+      '<div class="row">2) ' + mxh(adj) + "</div>" +
+      '<div class="row">3) A<sup>' + MINUS + "1</sup> = " + mxh(inv) + "</div>" +
+      '<div class="row">4) A·A<sup>' + MINUS + "1</sup> = " + mxh(C.mmul(A, inv)) + " = E</div></div>";
+  },
+  5: function () {
+    const A = C.toM([[2, 1, 0], [1, 3, 1], [0, 1, 2]]);
+    const pv = C.SARRUS_PLUS.map(function (x) { return C.sarrusVal(A, x); });
+    const qv = C.SARRUS_MINUS.map(function (x) { return C.sarrusVal(A, x); });
+    const P = pv.reduce(C.fadd, C.F(0)), Q = qv.reduce(C.fadd, C.F(0));
+    return "<p>Для 3×3 удобно <b>правило треугольников (Саррюса)</b>: три произведения со знаком «+» (главная диагональ и два треугольника рядом) и три со знаком «" + MINUS + "» (побочная диагональ и два треугольника рядом).</p>" +
+      "<p><b>det = a₁₁a₂₂a₃₃ + a₁₂a₂₃a₃₁ + a₁₃a₂₁a₃₂ " + MINUS + " a₁₃a₂₂a₃₁ " + MINUS + " a₁₁a₂₃a₃₂ " + MINUS + " a₁₂a₂₁a₃₃</b></p>" +
+      "<p>Другой способ: разложение по первой строке: det = a₁₁M₁₁ " + MINUS + " a₁₂M₁₂ + a₁₃M₁₃ (M — миноры, они понадобятся на следующем уровне). Результат тот же.</p>" +
+      '<div class="ex"><b>Пример.</b> A = ' + mxh(A) +
+      "<br>«+»: " + C.SARRUS_PLUS.map(function (x) { return C.sarrusNum(A, x); }).join(" + ") + " = " + pv.map(C.fs).join(" + ") + " = " + C.fs(P) +
+      "<br>«" + MINUS + "»: " + C.SARRUS_MINUS.map(function (x) { return C.sarrusNum(A, x); }).join(" + ") + " = " + qv.map(C.fs).join(" + ") + " = " + C.fs(Q) +
+      "<br>det A = " + C.fs(P) + " " + MINUS + " " + C.fs(Q) + " = <b>" + C.fs(C.det(A)) + "</b></div>";
+  },
+  6: function () {
+    const A = C.toM([[1, 2, 3], [0, 1, 4], [5, 6, 0]]);
+    const D = C.det(A);
+    const Mn = C.toM(A.map(function (r, i) { return r.map(function (_, j) { return C.minor(A, i, j); }); }));
+    const Cf = C.toM(A.map(function (r, i) { return r.map(function (_, j) { return C.cofactor(A, i, j); }); }));
+    const AD = C.mT(Cf), inv = C.mscale(C.fdiv(C.F(1), D), AD);
+    return minorHowTo() + "<p>Идея та же, что для 2×2: <b>A<sup>" + MINUS + "1</sup> = P / det A</b>. Просто присоединённая матрица P теперь собирается дольше. Шаги:</p><ol>" +
+      "<li><b>Определитель</b> det A (правило треугольников). Если 0 — обратной нет.</li>" +
+      "<li><b>Миноры</b> M<sub>ij</sub>: вычеркни i-ю строку и j-й столбец, посчитай определитель 2×2 из оставшихся чисел.</li>" +
+      "<li><b>Алгебраические дополнения</b> C<sub>ij</sub> = (" + MINUS + "1)<sup>i+j</sup>·M<sub>ij</sub>: меняем знак у миноров на «нечётных» местах (шахматка + " + MINUS + " +).</li>" +
+      "<li><b>Транспонируем</b> C: строки становятся столбцами. Получается <b>присоединённая матрица</b> P.</li>" +
+      "<li><b>Делим</b> каждое число P на det A.</li>" +
+      "<li><b>Проверка:</b> A·A<sup>" + MINUS + "1</sup> = E.</li></ol>" +
+      '<div class="ex"><b>Пример.</b> A = ' + mxh(A) + "<br>1) det A = " + C.fs(D) +
+      '<div class="row">2) M = ' + mxh(Mn) + "</div>" +
+      '<div class="row">3) C = ' + mxh(Cf) + "</div>" +
+      '<div class="row">4) P = C<sup>T</sup> = ' + mxh(AD) + "</div>" +
+      '<div class="row">5) A<sup>' + MINUS + "1</sup> = " + mxh(inv) + "</div>" +
+      '<div class="row">6) A·A<sup>' + MINUS + "1</sup> = " + mxh(C.mmul(A, inv)) + " = E</div></div>";
+  }
+};
+
+/* ----- вопросы преподавателя ----- */
+const QA_FIXED = [
+  ["Что такое обратная матрица?",
+    "Для квадратной матрицы A обратная матрица A<sup>" + MINUS + "1</sup> — это такая матрица, что A·A<sup>" + MINUS + "1</sup> = A<sup>" + MINUS + "1</sup>·A = E, где E — единичная матрица (единицы на главной диагонали, остальные нули). Это аналог числа 1/a. Формула: A<sup>" + MINUS + "1</sup> = (1/det A)·P, где P — присоединённая матрица (это транспонированная матрица алгебраических дополнений)."],
+  ["Когда обратной матрицы не существует?",
+    "Когда det A = 0 (матрица вырожденная): по формуле пришлось бы делить на 0. Также обратной нет у неквадратной матрицы. Если det A ≠ 0, обратная матрица существует и она единственная."],
+  ["Как проверить ответ?",
+    "Умножить A на найденную A<sup>" + MINUS + "1</sup>: должна получиться единичная матрица E. Если хоть одна клетка не совпала, где-то ошибка в шагах. Для квадратных матриц достаточно проверить в одном порядке. Дополнительно можно убедиться, что det A·det A<sup>" + MINUS + "1</sup> = 1."]
+];
+const QA_POOL = [
+  ["Что такое определитель?",
+    "Число, которое считается для квадратной матрицы. Для 2×2 это a·d " + MINUS + " b·c. Он показывает, во сколько раз (со знаком) матрица меняет площадь на плоскости или объём в пространстве. Определитель 0 означает, что фигура «схлопывается», и обратить такое преобразование нельзя."],
+  ["Что такое минор и алгебраическое дополнение?",
+    "Минор M<sub>ij</sub> — определитель матрицы, которая остаётся после вычёркивания i-й строки и j-го столбца. Алгебраическое дополнение C<sub>ij</sub> = (" + MINUS + "1)<sup>i+j</sup>·M<sub>ij</sub>, то есть минор со знаком по шахматке."],
+  ["Что такое транспонирование?",
+    "Операция, при которой строки матрицы становятся столбцами: элемент a<sub>ij</sub> переходит на место a<sub>ji</sub>. В обратной матрице транспонируется матрица алгебраических дополнений."],
+  ["Что такое единичная матрица?",
+    "Квадратная матрица E, у которой на главной диагонали единицы, а все остальные числа нули. При умножении на неё любая матрица не меняется: A·E = E·A = A. Её определитель равен 1."],
+  ["Любые ли две матрицы можно перемножить?",
+    "Нет. Число столбцов первой должно равняться числу строк второй. Результат имеет столько строк, сколько у первой, и столько столбцов, сколько у второй."],
+  ["Верно ли, что A·B = B·A?",
+    "В общем случае нет: умножение матриц не коммутативно. (Сложение матриц от порядка не зависит.)"],
+  ["Как найти определитель 3×3?",
+    "Правилом треугольников (Саррюса): три произведения со знаком «+» минус три со знаком «" + MINUS + "». Либо разложением по строке: det = a<sub>11</sub>M<sub>11</sub> " + MINUS + " a<sub>12</sub>M<sub>12</sub> + a<sub>13</sub>M<sub>13</sub>."],
+  ["Формула обратной матрицы 2×2?",
+    "Для A = [a b; c d] при det A = ad " + MINUS + " bc ≠ 0: A<sup>" + MINUS + "1</sup> = 1/(ad " + MINUS + " bc) · [d " + MINUS + "b; " + MINUS + "c a]. Диагональные элементы меняются местами, у остальных меняется знак."],
+  ["Чему равна обратная матрица произведения (A·B)<sup>" + MINUS + "1</sup>?",
+    "B<sup>" + MINUS + "1</sup>·A<sup>" + MINUS + "1</sup>: порядок множителей меняется на противоположный."],
+  ["Чему равен определитель произведения?",
+    "det(A·B) = det A · det B. Отсюда det A<sup>" + MINUS + "1</sup> = 1/det A."],
+  ["Для каких матриц вообще говорят об обратной?",
+    "Только для квадратных. Если матрица прямоугольная, понятия обратной матрицы нет."]
+];
+
+/* ----- подписи, обозначения, объяснения словами ----- */
+const CAPS = {
+  1: { A: "матрица A", B: "матрица B", C: "результат C" },
+  2: { A: "матрица A", B: "матрица B", C: "результат C" },
+  3: { A: "матрица A" },
+  4: { A: "исходная A", D3: "присоединённая P", adj: "присоединённая P", inv: "обратная A⁻¹", A4: "исходная A", B4: "обратная A⁻¹", E: "должна выйти E" },
+  6: { A: "исходная A", Am: "исходная A", M: "миноры M", M3: "миноры M", S3: "знаки", C: "дополнения C", C4: "дополнения C", adj: "присоединённая P", D5: "присоединённая P", inv: "обратная A⁻¹", A6: "исходная A", B6: "обратная A⁻¹", E: "должна выйти E" }
+};
+const LEGEND = {
+  1: [["A, B", "исходные матрицы (таблицы чисел)"], ["C", "результат: тоже таблица, того же размера"], ["cᵢⱼ", "число в строке i и столбце j результата"]],
+  2: [["A, B", "перемножаемые матрицы"], ["C = A·B", "результат умножения"], ["cᵢⱼ", "число в строке i и столбце j результата"]],
+  3: [["A", "матрица 2×2: сверху a, b; снизу c, d"], ["a·d", "произведение главной диагонали (↘)"], ["b·c", "произведение побочной диагонали (↙)"], ["det A", "определитель: a·d − b·c"]],
+  4: [["A", "исходная матрица"], ["det A", "определитель: a·d − b·c"], ["P", "присоединённая матрица: a и d меняются местами, у b и c меняется знак"], ["A⁻¹", "обратная матрица = P / det A"], ["E", "единичная матрица: 1 на диагонали, 0 в остальных местах"]],
+  5: [["aᵢⱼ", "число в строке i и столбце j"], ["det A", "определитель: сумма «+» произведений минус сумма «−» произведений"]],
+  6: [["det A", "определитель"], ["M", "миноры: определители 2×2, которые остаются после вычёркивания строки и столбца"], ["C", "алгебраические дополнения: миноры со знаками «шахматкой»"], ["P", "присоединённая матрица = C, повёрнутая (транспонированная)"], ["A⁻¹", "обратная матрица = P / det A"], ["E", "единичная матрица: 1 на диагонали, 0 в остальных местах"]]
+};
+function sayText(task, cell) {
+  const L = task.level, k = cell.key, i = cell.r + 1, j = cell.c + 1;
+  if (L === 1) return { add: "Сложи число из A и число из B, стоящие на этом же месте.", sub: "Из числа в A вычти число из B, стоящее на этом же месте.", scale: "Умножь число из A на множитель.", comb: "Умножь число из A на множитель и прибавь число из B с этого же места." }[task.meta.type];
+  if (L === 2) return "Возьми строку " + i + " матрицы A и столбец " + j + " матрицы B. Перемножь числа попарно (первое с первым, второе со вторым…) и сложи.";
+  if (L === 3) return k === "p" ? "Перемножь числа главной диагонали (сверху слева и снизу справа)." : k === "q" ? "Перемножь числа побочной диагонали (сверху справа и снизу слева)." : "Из произведения главной диагонали вычти произведение побочной.";
+  if (L === 4) {
+    if (k === "det") return "Главная диагональ минус побочная: a·d − b·c.";
+    if (k === "adj") return i === j ? "Числа главной диагонали меняются местами, знак у них не меняется." : "Берём число с этого же места из A, но с противоположным знаком.";
+    if (k === "inv") return "Раздели число из P на определитель.";
+    return "Умножь строку A на столбец A⁻¹. На диагонали должна выйти 1, в остальных местах 0.";
+  }
+  if (L === 5) return k === "det" ? "Сложи три произведения «+» и вычти три произведения «−»." : k[0] === "p" ? "Перемножь три числа вдоль диагонали: это слагаемое со знаком «+»." : "Перемножь три числа вдоль диагонали: это слагаемое со знаком «−».";
+  if (k === "det") return "Правило треугольников: три произведения «+» минус три произведения «−».";
+  if (k === "M") return "Вычеркни строку " + i + " и столбец " + j + " матрицы A. Из четырёх оставшихся чисел посчитай определитель 2×2: главная диагональ минус побочная.";
+  if (k === "C") return (i + j) % 2 === 0 ? "Сумма номеров " + i + "+" + j + " чётная: знак минора не меняем." : "Сумма номеров " + i + "+" + j + " нечётная: меняем знак минора.";
+  if (k === "adj") return "Транспонирование: клетка (" + i + "," + j + ") берётся из клетки (" + j + "," + i + ") матрицы C.";
+  if (k === "inv") return "Раздели число из P на определитель.";
+  return "Умножь строку A на столбец A⁻¹. На диагонали должна выйти 1, в остальных местах 0.";
+}
+
+/* ----- сообщения ----- */
+function setMsg(html, kind, actions) {
+  const el = $("msg"); if (!el) return;
+  el.className = "msg show " + (kind || "info");
+  el.innerHTML = html;
+  (actions || []).forEach(function (a) {
+    const b = document.createElement("button"); b.type = "button"; b.className = "btn" + (a.primary ? " primary" : ""); b.textContent = a.label; b.onclick = a.fn; el.appendChild(b);
+  });
+}
+function clearMsg() { const el = $("msg"); if (el) { el.className = "msg"; el.innerHTML = ""; } }
+
+/* ----- вкладки ----- */
+const PLAN = {
+  1: { text: "можно пропустить", cls: " skip" },
+  2: { text: "можно пропустить", cls: " skip" },
+  3: { text: "НУЖНО", cls: " must" },
+  4: { text: "НУЖНО, главное", cls: " must" },
+  5: { text: "НУЖНО", cls: " must" },
+  6: { text: "НУЖНО, главное", cls: " must" }
+};
+function renderTabs() {
+  const nav = $("tabs"); nav.innerHTML = "";
+  for (let n = 1; n <= 6; n++) {
+    const b = document.createElement("button"); b.type = "button";
+    const locked = n > progress.unlocked;
+    b.className = "tab" + (S.mode === "practice" && S.level === n ? " active" : "") + (locked ? " locked" : "");
+    const tag = PLAN[n];
+    b.className += tag.cls;
+    b.innerHTML = "<b>" + n + ".</b> " + NAMES[n] + "<small>" + tag.text + (progress.done[n] ? " · пройден" : "") + "</small>";
+    b.onclick = function () { openLevel(n); };
+    nav.appendChild(b);
+  }
+  const ex = document.createElement("button"); ex.type = "button";
+  ex.className = "tab" + (S.mode === "exam" ? " active" : ""); ex.className += " must"; ex.innerHTML = "<b>Экзамен</b><small>НУЖНО, в конце</small>";
+  ex.onclick = openExam; nav.appendChild(ex);
+}
+
+function openLevel(n) {
+  S.lastResult = null;
+  S.mode = "practice"; S.level = n; S.view = "theory"; S.task = null; S.cs = {}; S.selected = null; render();
+}
+function openExam() {
+  S.mode = "exam"; S.view = "task"; newTask(); render();
+}
+function newTask() {
+  S.task = S.mode === "exam" ? C.genExam() : C.GENERATORS[S.level]();
+  S.cs = {}; S.selected = null; S.qaSet = null;
+  S.task.solved = false; S.task.cheated = false;
+}
+
+function render() {
+  renderTabs();
+  const m = $("main"); m.innerHTML = "";
+  if (S.view === "theory") renderTheory(m); else renderTask(m);
+}
+
+function renderTheory(m) {
+  const card = document.createElement("div"); card.className = "card";
+  card.innerHTML = "<h2>Уровень " + S.level + ". " + NAMES[S.level] + "</h2>" + THEORY[S.level]() +
+    (S.level > progress.unlocked ? '<p class="note">Этот уровень ещё не открыт (нужно решить 3 задачи на предыдущем), но решать его можно уже сейчас.</p>' : "");
+  const bar = document.createElement("div"); bar.className = "bar";
+  const go = document.createElement("button"); go.type = "button"; go.className = "btn primary"; go.textContent = "К задачам";
+  go.onclick = function () { S.view = "task"; if (!S.task || S.task.level !== S.level) newTask(); render(); };
+  bar.appendChild(go); card.appendChild(bar); m.appendChild(card);
+}
+
+/* ----- задача ----- */
+function dotsHtml() {
+  const s = Math.min(progress.solved[S.level] || 0, NEED);
+  let h = '<span class="dots" aria-hidden="true">';
+  for (let i = 0; i < NEED; i++) h += '<span class="dot' + (i < s ? " on" : "") + '"></span>';
+  return h + "</span>";
+}
+function updateStreak() { const el = $("streak"); if (el) el.innerHTML = "Решено задач: " + Math.min(progress.solved[S.level] || 0, NEED) + " из " + NEED + dotsHtml() + (progress.done[S.level] ? " — уровень пройден" : ""); renderTabs(); }
+
+function renderTask(m) {
+  const t = S.task, exam = S.mode === "exam";
+  const head = document.createElement("div"); head.className = "card";
+  if (exam) {
+    head.innerHTML = "<h2>Экзамен</h2><div class=\"note\">Случайная задача, без подсказок и подсветки. Клетки проверяются кнопкой «Проверить». Когда решишь, появятся вопросы преподавателя.</div>";
+  } else {
+    head.innerHTML = "<h2>Уровень " + S.level + ". " + NAMES[S.level] + '</h2><div id="streak"></div><div class="note">Засчитывается любая решённая задача: с подсказками и с исправленными ошибками тоже. Не засчитывается только «Показать решение».</div>';
+  }
+  m.appendChild(head);
+
+  const box = document.createElement("div"); box.className = "card"; S.root = box;
+  box.innerHTML = '<h3>' + t.title + "</h3>";
+  if (LEGEND[t.level]) {
+    const lg = document.createElement("details"); lg.className = "legend"; lg.open = S.legendOpen;
+    lg.innerHTML = "<summary>Что значат обозначения</summary><dl>" + LEGEND[t.level].map(function (e) { return "<dt>" + e[0] + "</dt><dd>" + e[1] + "</dd>"; }).join("") + "</dl>";
+    lg.addEventListener("toggle", function () { S.legendOpen = lg.open; });
+    box.appendChild(lg);
+  }
+  const lbl = document.createElement("div"); lbl.className = "lbl"; lbl.textContent = "Дано"; box.appendChild(lbl);
+  t.given.forEach(function (row) { box.appendChild(rowEl(row)); });
+  t.steps.forEach(function (st) {
+    const sec = document.createElement("section"); sec.className = "step"; sec.dataset.step = st.id; st.el = sec;
+    if (st.title) {
+      const h = document.createElement("h3"), mt = /^Шаг (\d+)\.\s*(.*)$/.exec(st.title);
+      h.innerHTML = mt ? '<span class="badge">' + mt[1] + "</span><span>" + mt[2] + "</span>" : st.title;
+      sec.appendChild(h);
+    } else {
+      const l2 = document.createElement("div"); l2.className = "lbl"; l2.textContent = "Заполни"; sec.appendChild(l2);
+    }
+    const body = document.createElement("div"); body.className = "body"; sec.appendChild(body); st.bodyEl = body; st.built = false;
+    box.appendChild(sec);
+    if (st.unlocked) buildBody(st); else showLocked(st);
+  });
+  m.appendChild(box);
+
+  const dock = document.createElement("div"); dock.id = "dock"; m.appendChild(dock);
+  const hint = document.createElement("div"); hint.id = "hint"; hint.className = "hint"; hint.hidden = true; dock.appendChild(hint);
+  const msg = document.createElement("div"); msg.id = "msg"; msg.className = "msg"; msg.setAttribute("aria-live", "polite"); dock.appendChild(msg);
+
+  const bar = document.createElement("div"); bar.className = "bar";
+  function btn(label, fn, primary) { const b = document.createElement("button"); b.type = "button"; b.className = "btn" + (primary ? " primary" : ""); b.textContent = label; b.onclick = fn; bar.appendChild(b); return b; }
+  btn("Проверить", checkAll, true);
+  if (!exam) { btn("Подсказка", showHint); btn("Показать решение", showSolution); }
+  btn("Другая задача", function () {
+    const started = !t.solved && t.inputs.some(function (c) { const v = S.cs[c.id]; return v && v.val.trim(); });
+    if (started && !confirm("Задача не решена до конца. Пропустить её? В зачёт она не пойдёт.")) return;
+    newTask(); render();
+  });
+  if (exam) btn("К вопросам", function () { showQA(true); });
+  else btn("Теория", function () { S.view = "theory"; render(); });
+  dock.appendChild(bar);
+
+  if (!exam) updateStreak();
+  refreshLocks(true);
+  if (!exam && !t.solved && S.lastResult) { setMsg("Прошлая задача: " + S.lastResult.text, S.lastResult.kind); S.lastResult = null; }
+  if (t.solved) { if (exam) showQA(false); else setMsg("Задача решена. Жми «Другая задача».", "ok"); }
+}
+
+function rowEl(row) {
+  const r = document.createElement("div"); r.className = "row";
+  row.forEach(function (it) {
+    if (typeof it === "string") {
+      const s = document.createElement("span"); s.className = "t" + (it.length <= 2 && !/[A-Za-zА-Яа-я0-9]/.test(it) ? " op" : ""); s.innerHTML = it; r.appendChild(s);
+    } else {
+      const g = gridEl(it); r.appendChild(g);
+      if (g.classList.contains("fig")) r.classList.add("hascap");
+    }
+  });
+  return r;
+}
+function gridEl(g) {
+  const wrap = document.createElement("div");
+  if (g.scalar) { wrap.className = "sc"; wrap.appendChild(cellEl(g.cells[0][0])); return wrap; }
+  wrap.className = "mx";
+  wrap.style.gridTemplateColumns = "repeat(" + g.cells[0].length + ",auto)";
+  g.cells.forEach(function (r) { r.forEach(function (c) { wrap.appendChild(cellEl(c)); }); });
+  const cap = (CAPS[S.task.level] || {})[g.key];
+  if (!cap) return wrap;
+  const fig = document.createElement("div"); fig.className = "fig"; fig.appendChild(wrap);
+  const fc = document.createElement("div"); fc.className = "cap"; fc.textContent = cap; fig.appendChild(fc);
+  return fig;
+}
+
+function cellEl(cell) {
+  if (!cell.ans) {
+    const d = document.createElement("div"); d.className = "c g";
+    d.dataset.gk = cell.key; d.dataset.r = cell.r; d.dataset.c = cell.c;
+    if (cell.text !== undefined) d.textContent = cell.text; else d.innerHTML = C.fh(cell.given);
+    return d;
+  }
+  const inp = document.createElement("input");
+  inp.type = "text"; inp.className = "c"; inp.autocomplete = "off"; inp.spellcheck = false; inp.setAttribute("inputmode", "text");
+  inp.dataset.id = cell.id; inp.dataset.gk = cell.key; inp.dataset.r = cell.r; inp.dataset.c = cell.c;
+  inp.setAttribute("aria-label", cell.key + ", строка " + (cell.r + 1) + ", столбец " + (cell.c + 1));
+  const st = S.cs[cell.id];
+  if (st) { inp.value = st.val; if (st.st) inp.classList.add(st.st); }
+  inp.addEventListener("focus", function () { selectCell(cell); });
+  inp.addEventListener("input", function () {
+    S.cs[cell.id] = { val: inp.value, st: "" };
+    inp.classList.remove("ok", "bad");
+  });
+  inp.addEventListener("blur", function () { if (S.mode === "practice" && inp.value.trim()) checkCell(cell); });
+  inp.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") { e.preventDefault(); if (S.mode === "practice" && inp.value.trim()) checkCell(cell); focusNext(inp, 1); }
+    else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      const dr = e.key === "ArrowDown" ? 1 : -1;
+      const nx = S.root.querySelector('input[data-gk="' + cell.key + '"][data-r="' + (cell.r + dr) + '"][data-c="' + cell.c + '"]');
+      if (nx) nx.focus();
+    }
+  });
+  return inp;
+}
+function focusNext(inp, dir) {
+  const all = Array.prototype.slice.call(S.root.querySelectorAll("input.c"));
+  const i = all.indexOf(inp);
+  const nx = all[i + dir];
+  if (nx) nx.focus(); else inp.blur();
+}
+
+/* ----- шаги и блокировки ----- */
+function buildBody(st) {
+  st.bodyEl.innerHTML = "";
+  if (st.note) { const n = document.createElement("div"); n.className = "todo"; n.innerHTML = "<b>Что делаем:</b> "; n.appendChild(document.createTextNode(st.note)); st.bodyEl.appendChild(n); }
+  st.rows.forEach(function (row) { st.bodyEl.appendChild(rowEl(row)); });
+  st.el.classList.remove("locked"); st.built = true;
+}
+function showLocked(st) {
+  const names = st.requires.map(function (id) { const s = S.task.steps.filter(function (x) { return x.id === id; })[0]; return s.title.split(".")[0]; });
+  st.bodyEl.innerHTML = '<div class="lockmsg">Откроется, когда будет верно решено: ' + names.join(", ") + ".</div>";
+  st.el.classList.add("locked"); st.built = false;
+}
+function stepDone(st) { return st.inputs.length > 0 && st.inputs.every(function (c) { const s = S.cs[c.id]; return s && s.st === "ok"; }); }
+function refreshLocks(silent) {
+  const t = S.task; let opened = [];
+  t.steps.forEach(function (st) {
+    if (!st.unlocked) {
+      const ok = st.requires.every(function (id) { return stepDone(t.steps.filter(function (x) { return x.id === id; })[0]); });
+      if (ok) { st.unlocked = true; opened.push(st); }
+    }
+    if (st.unlocked && !st.built) buildBody(st);
+  });
+  t.steps.forEach(function (st) { st.el.classList.toggle("done", st.built && stepDone(st)); });
+  if (!silent && opened.length) setMsg("Открыт " + opened.map(function (s) { return s.title.split(".")[0].toLowerCase(); }).join(", ") + ".", "info");
+  return opened.length > 0;
+}
+
+/* ----- выбор клетки, подсветка ----- */
+function clearHL() { S.root.querySelectorAll(".hl,.x").forEach(function (e) { e.classList.remove("hl", "x"); }); }
+function selectCell(cell) {
+  S.selected = cell;
+  const h = $("hint"); if (h) h.hidden = true;
+  clearHL();
+  if (S.mode !== "practice") return;
+  (cell.hl || []).forEach(function (p) {
+    const el = S.root.querySelector('[data-gk="' + p[0] + '"][data-r="' + p[1] + '"][data-c="' + p[2] + '"]');
+    if (el) el.classList.add(p[3] === "x" ? "x" : "hl");
+  });
+}
+function showHint() {
+  const h = $("hint");
+  if (!S.selected) { setMsg("Сначала нажми на клетку, для которой нужна подсказка.", "info"); return; }
+  clearMsg();
+  const c = S.selected, g = S.task.grids[c.key];
+  let legend = "";
+  if ((c.hl || []).some(function (p) { return p[3] === "a"; })) legend += '<span class="sw"></span>нужные числа подсвечены жёлтым. ';
+  if ((c.hl || []).some(function (p) { return p[3] === "x"; })) legend += '<span class="sw x"></span>серые зачёркнутые — вычеркнули.';
+  h.innerHTML = '<div class="hh">Подсказка' + (g && !g.scalar ? ": строка " + (c.r + 1) + ", столбец " + (c.c + 1) : "") + "</div>" +
+    '<div class="say">' + sayText(S.task, c) + "</div>" +
+    '<div class="fm">' + c.hint + "</div>" + (legend ? '<div class="lg">' + legend + "</div>" : "");
+  h.hidden = false;
+}
+
+/* ----- проверка ----- */
+function inputEl(cell) { return S.root.querySelector('input[data-id="' + cell.id + '"]'); }
+function applyState(cell) {
+  const el = inputEl(cell); if (!el) return;
+  const st = S.cs[cell.id];
+  el.classList.remove("ok", "bad");
+  if (st && st.st) el.classList.add(st.st);
+}
+function checkCell(cell, quiet) {
+  const st = S.cs[cell.id] || (S.cs[cell.id] = { val: (inputEl(cell) || {}).value || "", st: "" });
+  if (!st.val.trim()) { st.st = ""; applyState(cell); return "empty"; }
+  if (!quiet && st.st === "ok") return "ok"; // уже проверена и не менялась
+  const res = C.checkAnswer(cell, st.val);
+  st.st = res === "ok" ? "ok" : "bad";
+  applyState(cell);
+  if (!quiet) afterCheck(res);
+  return res;
+}
+function afterCheck(res) {
+  const t = S.task;
+  const opened = refreshLocks(false);
+  if (res === "invalid") setMsg("Это не похоже на число. Пиши так: 5, " + MINUS + "3, 1/2.", "bad");
+  else if (!opened && !t.solved && res !== "bad") clearMsg();
+  if (!t.solved && t.inputs.every(function (c) { const s = S.cs[c.id]; return s && s.st === "ok"; })) onSolved();
+}
+function checkAll() {
+  const t = S.task; let ok = 0, filled = 0, invalid = false;
+  t.inputs.forEach(function (c) {
+    const el = inputEl(c); if (!el) return;
+    S.cs[c.id] = { val: el.value, st: "" };
+    const r = checkCell(c, true);
+    if (r !== "empty") { filled++; if (r === "ok") ok++; if (r === "invalid") invalid = true; }
+  });
+  const total = t.inputs.length;
+  const opened = refreshLocks(false);
+  if (!t.solved && t.inputs.every(function (c) { const s = S.cs[c.id]; return s && s.st === "ok"; })) { onSolved(); return; }
+  if (t.solved) return;
+  // ответы на открывшихся шагах появились — они ещё пустые
+  const visibleTotal = t.steps.filter(function (s) { return s.built; }).reduce(function (a, s) { return a + s.inputs.length; }, 0);
+  if (filled === 0) setMsg("Пока ничего не заполнено.", "info");
+  else setMsg("Верно " + ok + " из " + visibleTotal + " открытых клеток" + (filled < visibleTotal ? " (заполнено " + filled + ")" : "") + "." + (invalid ? " Есть клетки не в числовом виде." : "") + (opened ? " Открылся следующий шаг." : ""), ok === filled ? "info" : "bad");
+}
+function onSolved() {
+  const t = S.task; t.solved = true;
+  if (S.mode === "exam") { setMsg("Задача решена верно. Теперь вопросы, которые может задать преподаватель.", "ok"); showQA(false); return; }
+  const clean = !t.cheated;
+  let text, actions = [];
+  if (clean) {
+    progress.solved[S.level] = (progress.solved[S.level] || 0) + 1;
+    text = "Задача решена и засчитана. Решено: " + Math.min(progress.solved[S.level], NEED) + " из " + NEED + ".";
+    if (progress.solved[S.level] >= NEED) {
+      progress.done[S.level] = true;
+      if (S.level < 6 && progress.unlocked < S.level + 1) {
+        progress.unlocked = S.level + 1;
+        text += " Открыт уровень " + progress.unlocked + ": " + NAMES[progress.unlocked] + ".";
+        actions.push({ label: "На уровень " + progress.unlocked, fn: function () { openLevel(progress.unlocked); }, primary: true });
+      } else if (S.level < 6) {
+        actions.push({ label: "На уровень " + (S.level + 1), fn: function () { openLevel(S.level + 1); } });
+      } else text += " Все уровни пройдены. Попробуй режим «Экзамен».";
+    }
+  } else {
+    text = "Решение было показано, поэтому задача не засчитана.";
+  }
+  actions.unshift({ label: "Другая задача", fn: function () { newTask(); render(); }, primary: !actions.length });
+  S.lastResult = { text: text, kind: clean ? "ok" : "info" };
+  save(); updateStreak(); setMsg(text, clean ? "ok" : "info", actions);
+}
+function showSolution() {
+  const t = S.task;
+  t.steps.forEach(function (st) { st.unlocked = true; });
+  refreshLocks(true);
+  t.inputs.forEach(function (c) {
+    S.cs[c.id] = { val: C.fs(c.ans), st: "ok" };
+    const el = inputEl(c); if (el) { el.value = C.fs(c.ans); applyState(c); }
+  });
+  t.cheated = true;
+  onSolved();
+}
+
+/* ----- вопросы ----- */
+function showQA(force) {
+  if (S.task && !S.task.solved && force) setMsg("Задача ещё не решена, но вопросы можно посмотреть.", "info");
+  let host = $("qa");
+  if (!host) { host = document.createElement("div"); host.id = "qa"; host.className = "card"; $("main").appendChild(host); }
+  if (!S.qaSet) S.qaSet = QA_FIXED.concat(C.shuffle(QA_POOL).slice(0, 3));
+  host.innerHTML = "<h2>Вопросы преподавателя</h2><div class=\"note\">Сначала ответь вслух, потом проверь себя.</div>";
+  S.qaSet.forEach(function (q) {
+    const d = document.createElement("div"); d.className = "qa";
+    const qh = document.createElement("div"); qh.innerHTML = "<b>" + q[0] + "</b> ";
+    const b = document.createElement("button"); b.type = "button"; b.className = "btn sm"; b.textContent = "Показать ответ";
+    const a = document.createElement("div"); a.className = "ans"; a.hidden = true; a.innerHTML = q[1];
+    b.onclick = function () { a.hidden = !a.hidden; b.textContent = a.hidden ? "Показать ответ" : "Скрыть ответ"; };
+    d.appendChild(qh); d.appendChild(b); d.appendChild(a); host.appendChild(d);
+  });
+  const more = document.createElement("div"); more.className = "bar";
+  const mb = document.createElement("button"); mb.type = "button"; mb.className = "btn"; mb.textContent = "Другие вопросы";
+  mb.onclick = function () { S.qaSet = QA_FIXED.concat(C.shuffle(QA_POOL).slice(0, 3)); showQA(false); };
+  more.appendChild(mb); host.appendChild(more);
+}
+
+$("reset").onclick = function () {
+  if (!confirm("Сбросить прогресс по уровням?")) return;
+  progress = { unlocked: 6, solved: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 }, done: {} }; save();
+  S.view = "theory"; S.mode = "practice"; S.level = 1; S.task = null; render();
+};
+
+render();
+</script>
+</body>
+</html>

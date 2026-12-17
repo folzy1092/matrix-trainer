@@ -1019,13 +1019,20 @@ function onSolved() {
     text = "Задача решена и засчитана. Решено: " + Math.min(progress.solved[S.level], NEED) + " из " + NEED + ".";
     if (progress.solved[S.level] >= NEED) {
       progress.done[S.level] = true;
-      if (S.level < 6 && progress.unlocked < S.level + 1) {
+      const remaining = Object.keys(NAMES).map(Number).filter(n => !progress.done[n]);
+      if (remaining.length === 0) {
+        text += " Все уровни пройдены. Попробуй режим «Экзамен».";
+        actions.push({ label: "К экзамену", fn: openExam });
+      } else if (S.level < 6 && progress.unlocked < S.level + 1) {
         progress.unlocked = S.level + 1;
         text += " Открыт уровень " + progress.unlocked + ": " + NAMES[progress.unlocked] + ".";
         actions.push({ label: "На уровень " + progress.unlocked, fn: function () { openLevel(progress.unlocked); }, primary: true });
       } else if (S.level < 6) {
         actions.push({ label: "На уровень " + (S.level + 1), fn: function () { openLevel(S.level + 1); } });
-      } else text += " Все уровни пройдены. Попробуй режим «Экзамен».";
+      } else {
+        text += " Уровень " + S.level + " пройден. Ещё не пройдены: " + remaining.join(", ") + ".";
+        actions.push({ label: "На уровень " + remaining[0], fn: function () { openLevel(remaining[0]); } });
+      }
     }
   } else {
     text = "Решение было показано, поэтому задача не засчитана.";

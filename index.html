@@ -826,7 +826,11 @@ function renderTask(m) {
   const bar = document.createElement("div"); bar.className = "bar";
   function btn(label, fn, primary) { const b = document.createElement("button"); b.type = "button"; b.className = "btn" + (primary ? " primary" : ""); b.textContent = label; b.onclick = fn; bar.appendChild(b); return b; }
   btn("Проверить", checkAll, true);
-  if (!exam) { btn("Подсказка", showHint); btn("Показать решение", showSolution); }
+  if (!exam) {
+    btn("Подсказка", showHint);
+    const reveal = btn("Показать решение", showSolution);
+    reveal.id = "show-solution"; reveal.disabled = t.solved;
+  }
   btn("Другая задача", function () {
     const started = !t.solved && t.inputs.some(function (c) { const v = S.cs[c.id]; return v && v.val.trim(); });
     if (started && !confirm("Задача не решена до конца. Пропустить её? В зачёт она не пойдёт.")) return;
@@ -876,6 +880,7 @@ function cellEl(cell) {
   }
   const inp = document.createElement("input");
   inp.type = "text"; inp.className = "c"; inp.autocomplete = "off"; inp.spellcheck = false; inp.setAttribute("inputmode", "text");
+  inp.readOnly = S.task.solved;
   inp.dataset.id = cell.id; inp.dataset.gk = cell.key; inp.dataset.r = cell.r; inp.dataset.c = cell.c;
   inp.setAttribute("aria-label", cell.key + ", строка " + (cell.r + 1) + ", столбец " + (cell.c + 1));
   const st = S.cs[cell.id];
@@ -1000,7 +1005,12 @@ function checkAll() {
   else setMsg("Верно " + ok + " из " + visibleTotal + " открытых клеток" + (filled < visibleTotal ? " (заполнено " + filled + ")" : "") + "." + (invalid ? " Есть клетки не в числовом виде." : "") + (opened ? " Открылся следующий шаг." : ""), ok === filled ? "info" : "bad");
 }
 function onSolved() {
-  const t = S.task; t.solved = true;
+  const t = S.task;
+  if (t.solved) return;
+  t.solved = true;
+  S.root.querySelectorAll("input.c").forEach(function (inp) { inp.readOnly = true; });
+  const reveal = $("show-solution");
+  if (reveal) reveal.disabled = true;
   if (S.mode === "exam") { setMsg("Задача решена верно. Теперь вопросы, которые может задать преподаватель.", "ok"); showQA(false); return; }
   const clean = !t.cheated;
   let text, actions = [];
@@ -1026,6 +1036,7 @@ function onSolved() {
 }
 function showSolution() {
   const t = S.task;
+  if (t.solved) return;
   t.steps.forEach(function (st) { st.unlocked = true; });
   refreshLocks(true);
   t.inputs.forEach(function (c) {
